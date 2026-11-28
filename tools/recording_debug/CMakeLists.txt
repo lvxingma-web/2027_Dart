@@ -16,6 +16,7 @@ find_package(Threads REQUIRED)
 add_executable(recording_debug
         main.cpp
         RecorderPump.cpp
+        MockPacketPreview.cpp
         "${DART_ROOT}/src/capture/src/RecordingSession.cpp"
         "${DART_ROOT}/src/capture/src/RecordingWriter.cpp"
         "${DART_ROOT}/src/capture/src/RecordingDiagnostics.cpp")

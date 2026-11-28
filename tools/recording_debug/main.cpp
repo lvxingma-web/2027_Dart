@@ -8,6 +8,7 @@
 #include <opencv2/imgproc.hpp>
 #include <opencv2/videoio.hpp>
 #ifdef DART_RECORDING_DEBUG_GUI
+#include "MockPacketPanel.hpp"
 #include <opencv2/highgui.hpp>
 #endif
 
@@ -162,12 +163,15 @@ int run(Options options) {
 #ifdef DART_RECORDING_DEBUG_GUI
         if (!options.headless) {
             const std::string title = std::string(recordingLabel(recorder.get(), options.mode))
-                    + " | 0/1/2: mode | F8/S: stop | Q: exit";
+                    + " | Mock packets | 0/1/2: mode | F8/S: stop | Q: exit";
             if (title != previous_title) {
                 cv::setWindowTitle(window_name, title);
                 previous_title = title;
             }
-            cv::imshow(window_name, frame);
+            // 模拟包的 mode 只在侧栏显示，不调用 setMode，不覆盖已交给录像线程的帧。
+            const auto preview_elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                    captured_at - first_frame);
+            cv::imshow(window_name, dart::recording::debug::drawMockPacketPanel(frame, preview_elapsed));
             const int key = cv::waitKeyEx(1);
             if (key == 'q' || key == 'Q' || key == 27) break;
             if (recorder && stopKey(key)) recorder->requestStop();
